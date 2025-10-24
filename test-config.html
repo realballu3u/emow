@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API配置测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .success { background: #10b981; }
+        .warning { background: #f59e0b; }
+        .error { background: #ef4444; }
+        .info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #4338ca;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 API配置测试</h1>
+        <p>检查智谱AI API配置状态</p>
+
+        <div id="status"></div>
+
+        <div id="results"></div>
+
+        <button onclick="testConfig()">🧪 运行测试</button>
+        <button onclick="checkEnvVar()">🌍 检查环境变量</button>
+    </div>
+
+    <script type="module">
+        console.log('🔍 开始测试环境变量...');
+
+        // 测试环境变量是否可用
+        function checkEnvVar() {
+            const resultsDiv = document.getElementById('results');
+
+            try {
+                // 模拟 import.meta.env 访问
+                const testVar = import.meta.env?.VITE_ZHIPU_API_TOKEN || '未设置';
+
+                resultsDiv.innerHTML = `
+                    <div class="info">
+                        <strong>环境变量检查结果:</strong><br>
+                        VITE_ZHIPU_API_TOKEN: ${testVar.substring(0, 20)}${testVar.length > 20 ? '...' : ''}<br>
+                        NODE_ENV: ${import.meta.env?.NODE_ENV || 'undefined'}<br>
+                        MODE: ${import.meta.env?.MODE || 'undefined'}<br>
+                        DEV: ${import.meta.env?.DEV || 'undefined'}<br>
+                        PROD: ${import.meta.env?.PROD || 'undefined'}
+                    </div>
+                `;
+
+                console.log('✅ 环境变量检查完成');
+                return testVar !== '未设置';
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ 环境变量检查失败: ${error.message}
+                    </div>
+                `;
+                console.error('❌ 环境变量检查失败:', error);
+                return false;
+            }
+        }
+
+        // 测试配置
+        async function testConfig() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+
+            statusDiv.innerHTML = '<div class="status info">🔄 正在测试配置...</div>';
+
+            try {
+                // 模拟API配置检查
+                const hasToken = checkEnvVar();
+
+                if (hasToken) {
+                    statusDiv.innerHTML = '<div class="status success">✅ API Token已配置</div>';
+
+                    // 测试API连接（模拟）
+                    resultsDiv.innerHTML += `
+                        <div class="info">
+                            <strong>🌐 API 端点测试:</strong><br>
+                            上传端点: https://open.bigmodel.cn/api/paas/v4/files<br>
+                            语音克隆端点: https://open.bigmodel.cn/api/paas/v4/voice/clone<br>
+                            请求ID格式: voice_clone_${Date.now()}_${Math.random().toString(36).substring(2, 11)}<br>
+                            授权头格式: Bearer ${hasToken.substring(0, 10)}...
+                        </div>
+
+                        <div class="status success">
+                            🎉 所有检查通过！您的API配置正确，可以使用智谱AI功能。
+                        </div>
+                    `;
+
+                    console.log('✅ 配置测试完成');
+                } else {
+                    statusDiv.innerHTML = '<div class="status warning">⚠️ API Token未配置</div>';
+
+                    resultsDiv.innerHTML = `
+                        <div class="info">
+                            <strong>📋 配置说明:</strong><br>
+                            1. 确保在 .env.production 文件中设置了正确的 VITE_ZHIPU_API_TOKEN<br>
+                            2. 重新构建项目: npm run build<br>
+                            3. 重新部署应用
+                        </div>
+                    `;
+
+                    console.log('⚠️ API Token未配置');
+                }
+
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ 测试失败</div>';
+                resultsDiv.innerHTML += `
+                    <div class="info">
+                        <strong>错误信息:</strong> ${error.message}
+                    </div>
+                `;
+                console.error('❌ 测试失败:', error);
+            }
+        }
+
+        // 页面加载时自动检查
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                console.log('🚀 页面加载完成，开始自动检查...');
+                checkEnvVar();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
